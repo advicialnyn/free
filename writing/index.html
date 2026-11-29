@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class 10 Writing Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Literata:wght@400;500&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef3f8;
+  --line:#c9d8e8;
+  --ink:#16233b;
+  --ink-soft:#52627d;
+  --margin:#d8483f;
+  --hi:#ffe27a;
+  --card:#fbfdff;
+  --display:"Bricolage Grotesque","Hind Siliguri",system-ui,sans-serif;
+  --body:"Literata","Hind Siliguri",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0f1726;
+    --line:#223250;
+    --ink:#e8eefb;
+    --ink-soft:#9bacc9;
+    --margin:#ff7a70;
+    --hi:#5b4a10;
+    --card:#152036;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--line) 31px,var(--line) 32px);
+  color:var(--ink);
+  font-family:var(--body);
+  line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+
+/* ---------- list view ---------- */
+#list{max-width:640px;margin:0 auto;padding:28px 18px 60px 18px}
+header.top{padding-left:18px;border-left:3px solid var(--margin);margin-bottom:22px}
+h1{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(2rem,9vw,3rem);
+  line-height:1.05;
+  margin:0 0 6px;
+  letter-spacing:-.02em;
+}
+h1 mark{background:var(--hi);color:inherit;padding:0 .15em;border-radius:3px}
+.sub{margin:0;color:var(--ink-soft);font-size:.98rem}
+
+.search{
+  width:100%;
+  border:2px solid var(--ink);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:12px;
+  padding:12px 14px;
+  font:inherit;
+  font-size:1rem;
+  margin-bottom:14px;
+}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;
+  border:2px solid var(--ink);
+  background:var(--card);
+  border-radius:999px;
+  padding:6px 14px;
+  font-family:var(--display);
+  font-weight:600;
+  font-size:.95rem;
+  cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.row{
+  display:block;
+  width:100%;
+  text-align:left;
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-left:8px solid var(--margin);
+  border-radius:10px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+.row:active{transform:translateY(1px)}
+.row .t{display:block;font-weight:500;font-size:1.06rem}
+.row .c{display:block;color:var(--ink-soft);font-size:.86rem;margin-top:2px}
+.note{
+  background:var(--card);
+  border:2px dashed var(--ink-soft);
+  border-radius:12px;
+  padding:16px;
+  color:var(--ink-soft);
+}
+.note b{color:var(--ink)}
+.note code{background:var(--hi);color:var(--ink);padding:1px 5px;border-radius:4px;font-size:.9em}
+
+/* ---------- reader view ---------- */
+#reader{display:none;position:fixed;inset:0;background:var(--paper);flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#reader.open{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:2px solid var(--ink);background:var(--card)}
+.back{
+  border:2px solid var(--ink);background:var(--hi);color:var(--ink);border-radius:10px;
+  padding:6px 12px;font-family:var(--display);font-weight:700;cursor:pointer;flex:0 0 auto;
+}
+.bar .name{flex:1;min-width:0;font-family:var(--display);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar a{flex:0 0 auto;font-size:.85rem;color:var(--ink-soft)}
+#frame{flex:1;width:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+
+<main id="list">
+  <header class="top">
+    <h1>Class 10 <mark>Writing</mark> Shelf</h1>
+    <p class="sub">Dialogues, paragraphs, letters, compositions and more. Tap one to read it.</p>
+  </header>
+  <input id="q" class="search" type="search" placeholder="Search by title" aria-label="Search by title" autocomplete="off">
+  <div id="chips" class="chips" role="group" aria-label="Categories"></div>
+  <div id="items"></div>
+</main>
+
+<section id="reader" aria-label="Reader">
+  <div class="bar">
+    <button class="back" id="back" type="button">Back</button>
+    <span class="name" id="rname"></span>
+    <a id="ropen" href="#" target="_blank" rel="noopener">Open in Docs</a>
+  </div>
+  <iframe id="frame" title="Document" loading="lazy"></iframe>
+</section>
+
+<script>
+/* =====================================================
+   SETTINGS: paste your Google Sheet ID here.
+   Sheet link looks like:
+   https://docs.google.com/spreadsheets/d/THIS_PART/edit
+   ===================================================== */
+const SHEET_ID  = "1OinFEVzEfPB1S4zMt4hkiRiUrYuhojGE53Iv5rnPWm4";
+const SHEET_TAB = "";   // leave empty for the first tab, or write the tab name
+
+/* ===================================================== */
+const $ = id => document.getElementById(id);
+let items = [];
+let activeCat = "All";
+let query = "";
+
+function parseCSV(text){
+  const rows = [];
+  let row = [], cell = "", inQ = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(inQ){
+      if(ch === '"'){
+        if(text[i+1] === '"'){ cell += '"'; i++; }
+        else inQ = false;
+      } else cell += ch;
+    } else if(ch === '"') inQ = true;
+    else if(ch === ","){ row.push(cell); cell = ""; }
+    else if(ch === "\n" || ch === "\r"){
+      if(ch === "\r" && text[i+1] === "\n") i++;
+      row.push(cell); cell = "";
+      if(row.some(c => c.trim() !== "")) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  if(row.some(c => c.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function toItems(rows){
+  if(!rows.length) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const hasHead = head.includes("title") || head.includes("category") || head.includes("link");
+  let ci = 0, ti = 1, li = 2, body = rows;
+  if(hasHead){
+    ci = head.indexOf("category"); if(ci < 0) ci = 0;
+    ti = head.indexOf("title");    if(ti < 0) ti = 1;
+    li = head.findIndex(h => h === "link" || h === "url" || h === "doc");
+    if(li < 0) li = 2;
+    body = rows.slice(1);
+  }
+  return body.map(r => ({
+    cat:   (r[ci] || "General").trim() || "General",
+    title: (r[ti] || "").trim(),
+    link:  (r[li] || "").trim()
+  })).filter(x => x.title && x.link);
+}
+
+function embedUrl(link){
+  let m = link.match(/\/document\/d\/e\/([^/?#]+)/);
+  if(m) return "https://docs.google.com/document/d/e/" + m[1] + "/pub?embedded=true";
+  m = link.match(/\/document\/d\/([^/?#]+)/);
+  if(m) return "https://docs.google.com/document/d/" + m[1] + "/preview";
+  return null;
+}
+
+function esc(s){
+  return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+}
+
+function drawChips(){
+  const cats = ["All", ...Array.from(new Set(items.map(i => i.cat)))];
+  $("chips").innerHTML = cats.map(c =>
+    '<button class="chip" type="button" data-c="' + esc(c) + '" aria-pressed="' + (c === activeCat) + '">' + esc(c) + '</button>'
+  ).join("");
+}
+
+function drawList(){
+  const q = query.trim().toLowerCase();
+  const shown = items.filter(i =>
+    (activeCat === "All" || i.cat === activeCat) &&
+    (!q || i.title.toLowerCase().includes(q))
+  );
+  if(!shown.length){
+    $("items").innerHTML = '<div class="note">Nothing found. Try another word or category.</div>';
+    return;
+  }
+  $("items").innerHTML = shown.map(i =>
+    '<button class="row" type="button" data-t="' + esc(i.title) + '">' +
+    '<span class="t">' + esc(i.title) + '</span>' +
+    '<span class="c">' + esc(i.cat) + '</span></button>'
+  ).join("");
+}
+
+function openDoc(title, push){
+  const it = items.find(x => x.title === title);
+  if(!it) return;
+  const url = embedUrl(it.link);
+  if(!url){
+    alert("This link is not a Google Docs link. Check the row in your sheet.");
+    return;
+  }
+  $("rname").textContent = it.title;
+  $("ropen").href = it.link;
+  $("frame").src = url;
+  $("reader").classList.add("open");
+  if(push) location.hash = encodeURIComponent(it.title);
+}
+
+function closeDoc(){
+  $("reader").classList.remove("open");
+  $("frame").src = "about:blank";
+  if(location.hash) history.replaceState(null, "", location.pathname + location.search);
+}
+
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if(h && items.length) openDoc(h, false);
+  else if(!h) { $("reader").classList.remove("open"); $("frame").src = "about:blank"; }
+}
+
+async function load(){
+  if(SHEET_ID.indexOf("PASTE_") === 0){
+    $("items").innerHTML =
+      '<div class="note"><b>One step left.</b> Open <code>index.html</code>, find <code>SHEET_ID</code> near the bottom and paste your Google Sheet ID there.</div>';
+    return;
+  }
+  $("items").innerHTML = '<div class="note">Loading…</div>';
+  const url = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv" +
+              (SHEET_TAB ? "&sheet=" + encodeURIComponent(SHEET_TAB) : "");
+  let text = null;
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("bad status");
+    text = await res.text();
+    try{ localStorage.setItem("shelf-cache", text); }catch(e){}
+  }catch(e){
+    try{ text = localStorage.getItem("shelf-cache"); }catch(e2){}
+  }
+  if(!text){
+    $("items").innerHTML =
+      '<div class="note"><b>Could not load the list.</b> Check that your sheet is shared as “Anyone with the link can view”, then refresh.</div>';
+    return;
+  }
+  items = toItems(parseCSV(text));
+  if(!items.length){
+    $("items").innerHTML = '<div class="note">The sheet is empty. Add rows with category, title and link.</div>';
+    return;
+  }
+  drawChips();
+  drawList();
+  route();
+}
+
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if(!b) return;
+  activeCat = b.dataset.c;
+  drawChips();
+  drawList();
+});
+$("items").addEventListener("click", e => {
+  const b = e.target.closest(".row");
+  if(b) openDoc(b.dataset.t, true);
+});
+$("q").addEventListener("input", e => { query = e.target.value; drawList(); });
+$("back").addEventListener("click", closeDoc);
+window.addEventListener("hashchange", route);
+
+load();
+</script>
+</body>
+</html>
